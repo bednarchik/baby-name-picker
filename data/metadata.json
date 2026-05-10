@@ -1,0 +1,41 @@
+{
+  "generated_at": "2026-05-10",
+  "zags_update_date": "02.05.2026",
+  "source_file": "имена-2026.txt",
+  "source_txt_declared_count": 12311,
+  "source_txt_parsed_count": 9000,
+  "zags_api_male_count": 7280,
+  "zags_api_female_count": 5031,
+  "zags_api_total_count": 12311,
+  "international_seed_count": 81,
+  "total_candidate_count": 12392,
+  "risk_source_count": 8,
+  "meaning_source_count": 5,
+  "russian_birth_top5_years": [
+    2021,
+    2026
+  ],
+  "usa_ssa_rank_years": [
+    1926,
+    2024
+  ],
+  "sources": [
+    "https://zags.nalog.gov.ru/services/name-selection",
+    "https://zags.nalog.gov.ru/api/nameselect/firstnames",
+    "https://zags.nalog.gov.ru/api/analytics/birth_names",
+    "https://github.com/aruljohn/popular-baby-names",
+    "https://www.ssa.gov/oact/babynames/",
+    "https://openurl.ebsco.com/contentitem/gcd:24646651",
+    "https://www.tandfonline.com/doi/abs/10.1080/01443410120101288",
+    "https://www.ntu.ac.uk/research/groups-and-centres/projects/say-my-name-experiences-and-impacts-of-pronunciation-of-names-in-higher-education-in-contexts-of-culturally-diverse-student-identities",
+    "https://journals.sagepub.com/doi/10.1177/0261927X07309514",
+    "https://www.reddit.com/r/Teachers/comments/skhnom/do_kids_still_get_bullied_because_of_weird_names/",
+    "https://www.babyblog.ru/community/naming/post/3056820",
+    "https://conf.7ya.ru/fulltext-thread.aspx?cnf=misc&trd=241576",
+    "https://www.reddit.com/r/rusAskReddit/comments/19aintm/",
+    "https://www.wikidata.org/wiki/Wikidata:REST_API",
+    "https://www.wikidata.org/wiki/Help:Data_access",
+    "https://www.wiktionary.org/",
+    "https://www.behindthename.com/api/"
+  ]
+}

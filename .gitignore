@@ -1,0 +1,4 @@
+__pycache__/
+*.pyc
+data/app_data.json
+data/mobile_data.json

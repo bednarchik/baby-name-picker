@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Подбор имени</title>
+  <style>
+    :root {
+      --bg: #f4f6f8;
+      --panel: #ffffff;
+      --text: #1f2933;
+      --muted: #65748b;
+      --line: #d9e2ec;
+      --blue: #2266aa;
+      --green: #1f7a5c;
+      --red: #b64242;
+      --amber: #9a6b16;
+      --soft-blue: #eaf3ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { width: 100%; max-width: 100%; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      font-size: 15px;
+    }
+    header {
+      background: #162331;
+      color: white;
+      padding: 22px 28px 18px;
+      border-bottom: 1px solid #0d1721;
+    }
+    h1 { margin: 0 0 10px; font-size: 28px; line-height: 1.15; font-weight: 650; }
+    .subtitle { color: #cbd6e2; max-width: 1060px; line-height: 1.45; }
+    main { max-width: 1440px; margin: 0 auto; padding: 18px; }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .stat, .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+    }
+    .stat { padding: 12px; min-height: 76px; }
+    .stat b { display: block; font-size: 24px; margin-bottom: 4px; }
+    .stat span { color: var(--muted); font-size: 13px; line-height: 1.25; }
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 14px; align-items: start; }
+    .panel { padding: 14px; }
+    .panel h2 { margin: 0 0 12px; font-size: 17px; }
+    .filter-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+    .filter-head h2 { margin: 0; }
+    .filter-section { border-top: 1px solid #edf1f5; padding-top: 12px; margin-top: 12px; }
+    .filter-section:first-of-type { border-top: 0; padding-top: 0; margin-top: 0; }
+    .section-title { color: #344054; font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 8px; }
+    .filter-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    label { display: block; color: var(--muted); font-size: 12px; margin: 12px 0 5px; }
+    input, select {
+      width: 100%;
+      min-height: 36px;
+      border: 1px solid #c8d3df;
+      border-radius: 6px;
+      padding: 7px 9px;
+      background: white;
+      color: var(--text);
+      font: inherit;
+    }
+    button {
+      min-height: 34px;
+      border: 1px solid #c8d3df;
+      border-radius: 6px;
+      background: white;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      padding: 7px 10px;
+    }
+    button:hover { border-color: var(--blue); background: #f8fbff; }
+    .ghost-button { color: var(--blue); background: #f8fbff; border-color: #b8d3ef; }
+    .preset-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .preset-grid button { text-align: left; font-size: 13px; }
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .toolbar-title h2 { margin: 0 0 4px; }
+    .sort-controls { display: grid; grid-template-columns: minmax(190px, 1fr) 130px; gap: 8px; max-width: 520px; }
+    .sort-controls label { margin-top: 0; }
+    input[type="range"] { padding: 0; }
+    .checkline { display: flex; align-items: center; gap: 8px; margin-top: 11px; color: var(--text); }
+    .checkline input { width: 18px; min-height: 18px; }
+    .pillbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .pill {
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      padding: 5px 8px;
+      background: #f8fafc;
+      color: #425466;
+      font-size: 12px;
+    }
+    .pill.strong { background: var(--soft-blue); color: #164f86; border-color: #b8d3ef; }
+    .small { font-size: 12px; color: var(--muted); }
+    .score { font-weight: 700; }
+    .score.good { color: var(--green); }
+    .score.mid { color: var(--amber); }
+    .score.bad { color: var(--red); }
+    .bar {
+      height: 8px;
+      width: 110px;
+      background: #e9eef4;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .bar > span { display: block; height: 100%; background: var(--blue); }
+    .candidate-grid { display: grid; gap: 12px; width: 100%; max-width: 100%; overflow: hidden; }
+    .candidate-card {
+      display: grid;
+      grid-template-columns: minmax(190px, 0.95fr) minmax(240px, 1.05fr) minmax(260px, 1.15fr);
+      gap: 14px;
+      padding: 14px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+      animation: cardIn 180ms ease both;
+      transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+      min-width: 0;
+    }
+    .candidate-card:hover { transform: translateY(-1px); border-color: #b8d3ef; box-shadow: 0 10px 22px rgba(16, 24, 40, 0.08); }
+    .card-name { min-width: 0; }
+    .name-title { font-size: 24px; font-weight: 720; line-height: 1.08; overflow-wrap: anywhere; }
+    .full-name { margin-top: 5px; color: #344054; overflow-wrap: anywhere; }
+    .latin-line { margin-top: 8px; color: var(--blue); font-size: 13px; overflow-wrap: anywhere; }
+    .rank-line { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .metric-stack { display: grid; gap: 7px; margin-top: 9px; }
+    .metric-row { display: grid; grid-template-columns: 96px 1fr 38px; gap: 8px; align-items: center; font-size: 12px; color: var(--muted); }
+    .metric-bar { height: 7px; border-radius: 999px; background: #e9eef4; overflow: hidden; }
+    .metric-bar span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2266aa, #1f7a5c); }
+    .meaning-box {
+      border-left: 3px solid #b8d3ef;
+      background: #f8fbff;
+      padding: 10px 11px;
+      border-radius: 7px;
+      line-height: 1.35;
+      min-width: 0;
+    }
+    .meaning-title { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 5px; }
+    .audit-block { display: grid; gap: 8px; min-width: 0; }
+    .audit-line { color: #39485c; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+    .cards-meta { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 14px; }
+    .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 14px; }
+    .mini-list { display: grid; gap: 7px; }
+    .mini-row { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid #edf1f5; }
+    .mini-row:last-child { border-bottom: none; }
+    .mono { font-variant-numeric: tabular-nums; }
+    .sources { color: var(--muted); font-size: 12px; line-height: 1.45; margin-top: 12px; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 1020px) {
+      .stats { grid-template-columns: repeat(2, minmax(150px, 1fr)); }
+      .layout { grid-template-columns: 1fr; }
+      .candidate-card, .cards-meta { grid-template-columns: 1fr; }
+      .cards { grid-template-columns: 1fr; }
+      .toolbar { align-items: stretch; flex-direction: column; }
+      .sort-controls { min-width: 0; }
+    }
+    @media (max-width: 560px) {
+      header { padding: 18px; }
+      main { padding: 10px; }
+      .stats { grid-template-columns: 1fr; }
+      .filter-grid, .preset-grid, .sort-controls { grid-template-columns: 1fr; }
+      .candidate-card { padding: 12px; }
+      .name-title { font-size: 21px; }
+      .metric-row { grid-template-columns: 84px 1fr 34px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Подбор имени</h1>
+    <div class="subtitle">Каталог имен с популярностью, культурой, значением, паспортной латиницей, школьным риск-аудитом и предпросмотром полного ФИО.</div>
+  </header>
+  <main>
+    <section class="stats" id="stats"></section>
+    <section class="layout">
+      <aside class="panel">
+        <div class="filter-head">
+          <h2>Фильтры</h2>
+          <button id="resetFilters" class="ghost-button" type="button">Сброс</button>
+        </div>
+        <div class="filter-section">
+          <div class="section-title">Быстрый отбор</div>
+          <div class="preset-grid">
+            <button type="button" data-preset="family">Семейный список</button>
+            <button type="button" data-preset="rare">Редкие русские</button>
+            <button type="button" data-preset="boys">Мужские варианты</button>
+            <button type="button" data-preset="girls">Женские варианты</button>
+            <button type="button" data-preset="international">Международные</button>
+            <button type="button" data-preset="all">Вся база</button>
+          </div>
+        </div>
+        <div class="filter-section">
+          <div class="section-title">Семья</div>
+          <div class="filter-grid">
+            <div>
+              <label for="fatherName">Имя отца</label>
+              <input id="fatherName" type="text" placeholder="например, Иван">
+            </div>
+            <div>
+              <label for="surname">Фамилия</label>
+              <input id="surname" type="text" placeholder="например, Иванов">
+            </div>
+          </div>
+          <label for="countryContext">Страна / социальный контекст</label>
+          <select id="countryContext"></select>
+        </div>
+        <div class="filter-section">
+          <div class="section-title">Поиск</div>
+          <label for="search">Имя, латиница, значение или риск</label>
+          <input id="search" type="search" placeholder="например: Илья, Louis, мир, рифма">
+        </div>
+        <div class="filter-section">
+          <div class="section-title">Происхождение</div>
+          <label for="gender">Пол</label>
+          <select id="gender">
+            <option value="" selected>Все</option>
+            <option value="M">Мальчик</option>
+            <option value="F">Девочка</option>
+          </select>
+          <label for="sourceType">Источник</label>
+          <select id="sourceType"></select>
+          <label for="culture">Регион / культура</label>
+          <select id="culture"></select>
+          <label for="origin">Происхождение</label>
+          <select id="origin"></select>
+        </div>
+        <div class="filter-section">
+          <div class="section-title">Скоринг</div>
+          <label for="rarity">Редкость</label>
+          <select id="rarity"></select>
+          <label for="minScore">Минимальный общий балл: <span id="scoreLabel">0</span></label>
+          <input id="minScore" type="range" min="0" max="100" value="0">
+          <label for="maxRisk">Максимальный школьный риск: <span id="riskLabel">100</span></label>
+          <input id="maxRisk" type="range" min="0" max="100" value="100">
+          <label for="riskLevel">Уровень школьного риска</label>
+          <select id="riskLevel"></select>
+          <div class="filter-grid">
+            <div>
+              <label for="minRank">Не популярнее ранга</label>
+              <input id="minRank" type="number" min="1" value="1">
+            </div>
+            <div>
+              <label for="maxRank">Не реже ранга</label>
+              <input id="maxRank" type="number" min="1" value="999999">
+            </div>
+          </div>
+        </div>
+        <div class="filter-section">
+          <div class="section-title">Ограничения</div>
+          <label class="checkline"><input id="onlyRussian" type="checkbox"> русские корни или традиционное русское употребление</label>
+          <label class="checkline"><input id="hideTrend" type="checkbox"> убрать свежие топ-имена РФ/Москвы</label>
+          <label class="checkline"><input id="singleOnly" type="checkbox" checked> только однословные кириллические имена</label>
+        </div>
+        <div class="pillbar" id="activePills"></div>
+        <div class="sources" id="sources"></div>
+      </aside>
+      <section class="panel">
+        <div class="toolbar">
+          <div class="toolbar-title">
+            <h2>Кандидаты <span class="small mono" id="resultCount"></span></h2>
+            <div class="small" id="sortHint"></div>
+          </div>
+          <div class="sort-controls">
+            <div>
+              <label for="sortBy">Сортировка</label>
+              <select id="sortBy">
+                <option value="zags_gender_rank" selected>Популярность ЕГР ЗАГС</option>
+                <option value="overall_score">Динамический общий балл</option>
+                <option value="teasing_risk_score">Школьный риск</option>
+                <option value="sound_fit_score">Сочетание с отчеством</option>
+                <option value="popularity_score">Популярность</option>
+                <option value="rarity_balance_score">Баланс редкости</option>
+                <option value="safety_score">Безопасность звучания</option>
+                <option value="name">Имя А-Я</option>
+                <option value="length">Длина</option>
+              </select>
+            </div>
+            <div>
+              <label for="sortDir">Порядок</label>
+              <select id="sortDir">
+                <option value="asc" selected>По возрастанию</option>
+                <option value="desc">По убыванию</option>
+              </select>
+            </div>
+          </div>
+        </div>
+        <div class="candidate-grid" id="rows"></div>
+        <div class="cards-meta">
+          <div class="panel">
+            <h2>Свежие топы РФ</h2>
+            <div class="mini-list" id="russiaTop"></div>
+          </div>
+          <div class="panel">
+            <h2>Свежие топы США</h2>
+            <div class="mini-list" id="usaTop"></div>
+          </div>
+          <div class="panel">
+            <h2>Источники школьного риска</h2>
+            <div class="mini-list" id="riskSources"></div>
+          </div>
+        </div>
+      </section>
+    </section>
+  </main>
+  <script src="data/app_data.js"></script>
+  <script>
+    const data = window.NAME_APP_DATA;
+    const byId = id => document.getElementById(id);
+    const rowsEl = byId('rows');
+    const inputs = ['search','fatherName','surname','countryContext','gender','sourceType','culture','origin','rarity','minScore','maxRisk','riskLevel','minRank','maxRank','sortBy','sortDir','onlyRussian','hideTrend','singleOnly'].map(byId);
+
+    function unique(values) {
+      return Array.from(new Set(values.filter(Boolean))).sort((a,b) => a.localeCompare(b, 'ru'));
+    }
+    function initSelect(id, values, allLabel) {
+      const select = byId(id);
+      select.innerHTML = `<option value="">${allLabel}</option>` + values.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    }
+    function escapeHtml(value) {
+      return String(value).replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function scoreClass(value) {
+      if (value >= 70) return 'good';
+      if (value >= 50) return 'mid';
+      return 'bad';
+    }
+    function isRussianPreferred(row) {
+      return ['русские/славянские корни','вероятно славянский корень','традиционное русское употребление'].includes(row.origin_group);
+    }
+    function isSingleCyrillic(name) {
+      return /^[А-ЯЁа-яё]+$/.test(name);
+    }
+    function patronymic(fatherName, gender) {
+      const clean = String(fatherName || '').trim();
+      if (!clean) return '';
+      const lower = clean.toLowerCase();
+      if (lower === 'илья') return gender === 'F' ? 'Ильинична' : 'Ильич';
+      if (lower.endsWith('й')) return clean.slice(0, -1) + (gender === 'F' ? 'евна' : 'евич');
+      if (lower.endsWith('ь')) return clean.slice(0, -1) + (gender === 'F' ? 'евна' : 'евич');
+      if (lower.endsWith('а') || lower.endsWith('я')) return clean.slice(0, -1) + (gender === 'F' ? 'ична' : 'ич');
+      return clean + (gender === 'F' ? 'овна' : 'ович');
+    }
+    function fullName(row, filters) {
+      return [row.name, patronymic(filters.fatherName, row.gender_code), filters.surname].filter(Boolean).join(' ');
+    }
+    function searchRank(row, query) {
+      const fields = [row.name, row.name_ru, row.name_latin, row.passport_latin].filter(Boolean).map(v => String(v).toLowerCase());
+      if (fields.includes(query)) return 0;
+      if (fields.some(v => v.startsWith(query))) return 1;
+      if (fields.some(v => v.includes(query))) return 2;
+      return 3;
+    }
+    const countryMarkers = {
+      'Россия': ['россия', 'славян', 'православ', 'русск'],
+      'США': ['англосфера', 'английск', 'американ'],
+      'Германия': ['герман', 'немец', 'германская', 'скандинав'],
+      'Франция': ['франция', 'француз'],
+      'Великобритания': ['англосфера', 'английск', 'британ'],
+      'Испания': ['испан', 'баск'],
+      'Италия': ['итальян'],
+      'Португалия': ['португ'],
+      'Бразилия': ['португ', 'латиноамерикан'],
+      'Мексика': ['испан', 'латиноамерикан'],
+      'Аргентина': ['испан', 'латиноамерикан'],
+      'Чили': ['испан', 'латиноамерикан'],
+      'Япония': ['япон'],
+      'Корея': ['корей'],
+      'Китай': ['китай'],
+      'Индия': ['индий'],
+      'Арабский мир': ['араб', 'мусульман', 'персид']
+    };
+    function normalizeText(value) {
+      return String(value || '').toLowerCase().replaceAll('ё', 'е').trim();
+    }
+    function countryFit(row, country) {
+      if (!country || country === 'Международный контекст') {
+        if (row.origin_group === 'иностранное/международное') return { score: 82, note: 'международная форма имени' };
+        return { score: 68, note: 'международную читаемость нужно проверять отдельно' };
+      }
+      const haystack = normalizeText([row.culture_region, row.culture_group, row.origin_group].join(' '));
+      const matched = (countryMarkers[country] || []).some(marker => haystack.includes(marker));
+      if (matched) return { score: 94, note: `хорошо совпадает со страной: ${country}` };
+      if (country === 'Россия' && ['традиционное русское употребление','интернациональное/церковное','русские/славянские корни','вероятно славянский корень'].includes(row.origin_group)) {
+        return { score: 84, note: 'привычно для русскоязычной среды' };
+      }
+      if (country === 'Россия' && row.source_type === 'ЕГР ЗАГС') {
+        return { score: 74, note: 'имя есть в российской базе, но культурный слой пока не классифицирован' };
+      }
+      if (row.origin_group === 'иностранное/международное') return { score: 52, note: `для страны ${country} проверить произношение и локальные ассоциации` };
+      return { score: 38, note: `нет явного культурного совпадения со страной: ${country}` };
+    }
+    function familyFit(row, filters) {
+      let score = Number(row.sound_fit_score || 60);
+      const notes = [];
+      const name = normalizeText(row.name);
+      const surname = normalizeText(filters.surname);
+      const father = normalizeText(filters.fatherName);
+      const patron = normalizeText(patronymic(filters.fatherName, row.gender_code));
+      if (father && father === name) {
+        score -= 10;
+        notes.push('имя совпадает с именем отца; это может быть осознанной традицией, но снижает различимость');
+      }
+      if (surname) {
+        if (surname.startsWith(name.slice(0, Math.min(4, name.length)))) {
+          score -= 14;
+          notes.push('имя и фамилия начинают звучать слишком похоже');
+        }
+        if (surname.includes(name) || name.includes(surname)) {
+          score -= 18;
+          notes.push('имя и фамилия частично дублируют друг друга');
+        }
+        if (name.slice(-1) === surname[0]) {
+          score -= 5;
+          notes.push('на стыке имени и фамилии повторяется звук');
+        }
+      }
+      if (patron && name.slice(-1) === patron[0]) {
+        score -= 4;
+        notes.push('на стыке имени и отчества повторяется звук');
+      }
+      return {
+        score: Math.max(0, Math.min(100, Math.round(score))),
+        note: notes.length ? notes.join('; ') : 'критичного конфликта с отчеством/фамилией не найдено'
+      };
+    }
+    function dynamicContext(row, filters) {
+      const country = countryFit(row, filters.countryContext);
+      const family = familyFit(row, filters);
+      const history = Number(row.historical_context_score ?? 82);
+      const publicAssociation = Number(row.public_association_score ?? 76);
+      const safety = Number(row.safety_score ?? (100 - Number(row.teasing_risk_score || 0)));
+      let overall =
+        Number(row.popularity_score || 0) * 0.12 +
+        Number(row.rarity_balance_score || 0) * 0.10 +
+        family.score * 0.12 +
+        safety * 0.16 +
+        country.score * 0.10 +
+        history * 0.14 +
+        publicAssociation * 0.10 +
+        Number(row.trend_stability_score || 0) * 0.05 +
+        Number(row.meaning_score || 0) * 0.03 +
+        Number(row.culture_score || 0) * 0.08;
+      const cap = Number(row.context_score_cap ?? 100);
+      overall = Math.min(overall, cap);
+      return {
+        overall: Math.max(0, Math.min(100, overall)),
+        countryScore: country.score,
+        countryNote: country.note,
+        familyScore: family.score,
+        familyNote: family.note,
+        historyScore: history,
+        publicScore: publicAssociation,
+        cap
+      };
+    }
+    function sortValue(row, key, filters) {
+      if (key === 'name') return row.name;
+      if (key === 'zags_gender_rank') return row.zags_gender_rank === '' ? 999999 : Number(row.zags_gender_rank);
+      if (key === 'overall_score') return dynamicContext(row, filters).overall;
+      return Number(row[key] || 0);
+    }
+    function sortRows(rows, filters) {
+      const direction = filters.sortDir === 'asc' ? 1 : -1;
+      rows.sort((a, b) => {
+        if (filters.search) {
+          const rankDiff = searchRank(a, filters.search) - searchRank(b, filters.search);
+          if (rankDiff) return rankDiff;
+        }
+        const av = sortValue(a, filters.sortBy, filters);
+        const bv = sortValue(b, filters.sortBy, filters);
+        if (typeof av === 'string' || typeof bv === 'string') {
+          return direction * String(av).localeCompare(String(bv), 'ru');
+        }
+        if (av !== bv) return direction * (av - bv);
+        return a.name.localeCompare(b.name, 'ru');
+      });
+    }
+    function currentFilters() {
+      return {
+        search: byId('search').value.trim().toLowerCase(),
+        fatherName: byId('fatherName').value.trim(),
+        surname: byId('surname').value.trim(),
+        countryContext: byId('countryContext').value,
+        gender: byId('gender').value,
+        sourceType: byId('sourceType').value,
+        culture: byId('culture').value,
+        origin: byId('origin').value,
+        rarity: byId('rarity').value,
+        minScore: Number(byId('minScore').value),
+        maxRisk: Number(byId('maxRisk').value),
+        riskLevel: byId('riskLevel').value,
+        minRank: Number(byId('minRank').value || 1),
+        maxRank: Number(byId('maxRank').value || 999999),
+        sortBy: byId('sortBy').value,
+        sortDir: byId('sortDir').value,
+        onlyRussian: byId('onlyRussian').checked,
+        hideTrend: byId('hideTrend').checked,
+        singleOnly: byId('singleOnly').checked
+      };
+    }
+    function applyFilters() {
+      const f = currentFilters();
+      byId('scoreLabel').textContent = f.minScore;
+      byId('riskLabel').textContent = f.maxRisk;
+      const focusedSearch = f.search.length > 0;
+      const filtered = data.candidates.filter(row => {
+        const ctx = dynamicContext(row, f);
+        const haystack = [row.name, row.name_ru, row.name_latin, row.passport_latin, row.meaning_ru, row.meaning_source, row.meaning_note, row.culture_region, row.culture_group, row.rhythm_profile, row.rhyme_watch, row.school_risk_note, row.historical_context_note, row.public_association_note].join(' ').toLowerCase();
+        if (f.search && !haystack.includes(f.search)) return false;
+        if (!focusedSearch && f.countryContext && !['Россия','Международный контекст'].includes(f.countryContext) && ctx.countryScore < 80) return false;
+        if (f.gender && row.gender_code !== f.gender) return false;
+        if (f.sourceType && row.source_type !== f.sourceType) return false;
+        if (f.culture && row.culture_region !== f.culture) return false;
+        if (f.origin && row.origin_group !== f.origin) return false;
+        if (f.rarity && row.rarity_bucket !== f.rarity) return false;
+        if (f.riskLevel && row.school_risk_level !== f.riskLevel) return false;
+        if (!focusedSearch && ctx.overall < f.minScore) return false;
+        if (!focusedSearch && Number(row.teasing_risk_score) > f.maxRisk) return false;
+        const rank = row.zags_gender_rank === '' ? null : Number(row.zags_gender_rank);
+        if (!focusedSearch && rank !== null && rank < f.minRank) return false;
+        if (!focusedSearch && rank !== null && rank > f.maxRank) return false;
+        if (!focusedSearch && !f.sourceType && f.onlyRussian && !isRussianPreferred(row)) return false;
+        if (!focusedSearch && f.hideTrend && Number(row.trend_penalty)) return false;
+        if (!focusedSearch && f.singleOnly && !isSingleCyrillic(row.name)) return false;
+        return true;
+      });
+      sortRows(filtered, f);
+      renderRows(filtered.slice(0, 250), f);
+      byId('resultCount').textContent = `${filtered.length} из ${data.candidates.length}`;
+      const exampleGender = f.gender || 'M';
+      const examplePatronymic = patronymic(f.fatherName, exampleGender);
+      byId('sortHint').textContent = examplePatronymic || f.surname ? `ФИО: ${[examplePatronymic, f.surname].filter(Boolean).join(' ')}` : 'Введите имя отца и фамилию для предпросмотра ФИО';
+      renderPills(f);
+    }
+    function handleCountryContextChange() {
+      const country = byId('countryContext').value;
+      if (country && country !== 'Россия') {
+        setValue('sortBy', 'overall_score');
+        setValue('sortDir', 'desc');
+      }
+      applyFilters();
+    }
+    function renderMetric(label, value) {
+      const number = Number(value || 0);
+      return `<div class="metric-row"><span>${escapeHtml(label)}</span><div class="metric-bar"><span style="width:${Math.max(0, Math.min(100, number))}%"></span></div><b class="mono">${number}</b></div>`;
+    }
+    function renderRows(rows, filters) {
+      rowsEl.innerHTML = rows.map(row => {
+        const ctx = dynamicContext(row, filters);
+        const score = Number(ctx.overall);
+        const fit = Number(ctx.familyScore);
+        const risk = Number(row.teasing_risk_score);
+        const rankText = row.zags_gender_rank === '' ? 'без ранга ЗАГС' : `#${row.zags_gender_rank} в ЗАГС`;
+        const latin = row.name_latin || row.passport_latin || '';
+        const passport = row.passport_latin || '';
+        const nameLine = fullName(row, filters);
+        const meaningSource = [row.meaning_source, row.meaning_confidence].filter(Boolean).join(' · ');
+        return `<article class="candidate-card">
+          <div class="card-name">
+            <div class="name-title">${escapeHtml(row.name)}</div>
+            <div class="full-name">${escapeHtml(nameLine || row.name)}</div>
+            <div class="latin-line">${escapeHtml(latin)} · паспорт: ${escapeHtml(passport)}</div>
+            <div class="rank-line">
+              <span class="pill strong">${escapeHtml(rankText)}</span>
+              <span class="pill">${escapeHtml(row.gender_name)}</span>
+              <span class="pill">${escapeHtml(row.source_type)}</span>
+              <span class="pill">${row.length} букв · ${row.syllables} сл.</span>
+            </div>
+          </div>
+          <div>
+            <div><span class="score ${scoreClass(score)}">${score.toFixed(1)}</span> <span class="small">общий балл</span></div>
+            <div class="bar"><span style="width:${Math.max(0, Math.min(100, score))}%"></span></div>
+            <div class="metric-stack">
+              ${renderMetric('популярность', row.popularity_score)}
+              ${renderMetric('редкость', row.rarity_balance_score)}
+              ${renderMetric('семья/ФИО', fit)}
+              ${renderMetric('безопасность', row.safety_score)}
+              ${renderMetric('страна', ctx.countryScore)}
+              ${renderMetric('история', ctx.historyScore)}
+              ${renderMetric('публичность', ctx.publicScore)}
+            </div>
+          </div>
+          <div class="audit-block">
+            <div class="meaning-box">
+              <div class="meaning-title">Значение</div>
+              <div>${escapeHtml(row.meaning_ru || 'значение требует уточнения')}</div>
+              <div class="small">${escapeHtml(meaningSource || 'источник не подключен')}</div>
+              <div class="small">${escapeHtml(row.meaning_note || '')}</div>
+            </div>
+            <div class="audit-line"><b>Культура:</b> ${escapeHtml(row.culture_region)} · ${escapeHtml(row.culture_group || row.origin_group)}</div>
+            <div class="audit-line"><b>Страна:</b> ${escapeHtml(filters.countryContext)} · ${escapeHtml(ctx.countryNote)}</div>
+            <div class="audit-line"><b>ФИО:</b> ${escapeHtml(ctx.familyNote)}</div>
+            <div class="audit-line"><b>История:</b> ${escapeHtml(row.historical_context_note || '')}</div>
+            <div class="audit-line"><b>Публичные ассоциации:</b> ${escapeHtml(row.public_association_note || '')}</div>
+            <div class="audit-line"><b>Риск ${risk}/100:</b> ${escapeHtml(row.school_risk_level || '')} · ${escapeHtml(row.teasing_risk_reason)}</div>
+            <div class="audit-line"><b>Ритм:</b> ${escapeHtml(row.rhythm_profile || '')} Рифмы: ${escapeHtml(row.rhyme_watch || '')}</div>
+            <div class="audit-line">${escapeHtml(row.school_risk_note || row.recommendation_note || '')}</div>
+          </div>
+        </article>`;
+      }).join('');
+    }
+    function renderPills(f) {
+      const pills = [];
+      if (f.search) {
+        pills.push('поиск по всей базе');
+      } else {
+        if (f.gender) pills.push(f.gender === 'M' ? 'мальчик' : 'девочка');
+        if (f.countryContext) pills.push(`страна: ${f.countryContext}`);
+        const fioParts = [patronymic(f.fatherName, f.gender || 'M'), f.surname].filter(Boolean).join(' ');
+        if (fioParts) pills.push(fioParts);
+        pills.push(`балл >= ${f.minScore}`);
+        pills.push(`риск <= ${f.maxRisk}`);
+        if (f.riskLevel) pills.push(`риск: ${f.riskLevel}`);
+        pills.push(`ранг ${f.minRank}-${f.maxRank}`);
+        if (f.onlyRussian) pills.push('русская традиция');
+        if (f.hideTrend) pills.push('без свежих топов');
+      }
+      byId('activePills').innerHTML = pills.map(p => `<span class="pill">${escapeHtml(p)}</span>`).join('');
+    }
+    function renderStats() {
+      const stats = [
+        [data.meta.zags_male_count, 'мужских имен ЕГР ЗАГС'],
+        [data.meta.zags_female_count, 'женских имен ЕГР ЗАГС'],
+        [data.meta.international_count, 'зарубежных имен в seed-базе'],
+        [data.meta.total_candidate_count, 'имен в интерфейсе'],
+        [data.meta.source_txt_declared_count, 'имен заявлено на странице'],
+        [data.meta.risk_source_count, 'источников по школьному риску'],
+      ];
+      byId('stats').innerHTML = stats.map(([value, label]) => `<div class="stat"><b>${escapeHtml(value)}</b><span>${escapeHtml(label)}</span></div>`).join('');
+    }
+    function renderMiniLists() {
+      byId('russiaTop').innerHTML = data.russia_recent_top.slice(0, 10).map(row => `<div class="mini-row"><span>${escapeHtml(row.name)}</span><span class="mono">${row.top5_years} лет, ср. #${row.avg_rank}</span></div>`).join('');
+      byId('usaTop').innerHTML = data.usa_recent_top.slice(0, 10).map(row => `<div class="mini-row"><span>${escapeHtml(row.name)}</span><span class="mono">${row.top5_years} лет, ср. #${row.avg_rank}</span></div>`).join('');
+      byId('riskSources').innerHTML = (data.risk_sources || []).map(row => `<div class="mini-row"><span>${escapeHtml(row.title)}</span><span>${escapeHtml(row.type)}</span></div><div class="small">${escapeHtml(row.takeaway_ru)}</div>`).join('');
+    }
+    function renderSources() {
+      byId('sources').innerHTML = [
+        `ЕГР ЗАГС API, обновление: ${escapeHtml(data.meta.zags_update_date)}.`,
+        `Исходный файл: имена-2026.txt.`,
+        `США: зеркало SSA top-1000, 1926-2024.`,
+        `Паспортная латиница: приближенная таблица МВД для просмотра.`,
+        `Школьный риск: эвристика по исследованиям name-calling, mispronunciation и форумным кейсам.`
+      ].join('<br>');
+    }
+    function setValue(id, value) {
+      const el = byId(id);
+      if (el.type === 'checkbox') el.checked = Boolean(value);
+      else el.value = value;
+    }
+    function resetFilters() {
+      setValue('search', '');
+      setValue('fatherName', '');
+      setValue('surname', '');
+      setValue('countryContext', 'Россия');
+      setValue('gender', '');
+      setValue('sourceType', '');
+      setValue('culture', '');
+      setValue('origin', '');
+      setValue('rarity', '');
+      setValue('minScore', 0);
+      setValue('maxRisk', 100);
+      setValue('riskLevel', '');
+      setValue('minRank', 1);
+      setValue('maxRank', 999999);
+      setValue('sortBy', 'zags_gender_rank');
+      setValue('sortDir', 'asc');
+      setValue('onlyRussian', false);
+      setValue('hideTrend', false);
+      setValue('singleOnly', true);
+      applyFilters();
+    }
+    function applyPreset(preset) {
+      resetFilters();
+      if (preset === 'family') {
+        setValue('gender', 'M');
+        setValue('minScore', 55);
+        setValue('maxRisk', 45);
+        setValue('minRank', 50);
+        setValue('maxRank', 2200);
+        setValue('sortBy', 'overall_score');
+        setValue('sortDir', 'desc');
+        setValue('onlyRussian', true);
+        setValue('hideTrend', true);
+      }
+      else if (preset === 'rare') {
+        setValue('gender', 'M');
+        setValue('minScore', 45);
+        setValue('maxRisk', 45);
+        setValue('minRank', 250);
+        setValue('maxRank', 3500);
+        setValue('sortBy', 'zags_gender_rank');
+        setValue('sortDir', 'asc');
+        setValue('onlyRussian', true);
+        setValue('hideTrend', true);
+      } else if (preset === 'boys') {
+        setValue('gender', 'M');
+        setValue('minScore', 0);
+        setValue('maxRisk', 100);
+        setValue('maxRank', 999999);
+        setValue('sortBy', 'zags_gender_rank');
+        setValue('sortDir', 'asc');
+      } else if (preset === 'girls') {
+        setValue('gender', 'F');
+        setValue('minScore', 0);
+        setValue('maxRisk', 100);
+        setValue('maxRank', 999999);
+        setValue('sortBy', 'zags_gender_rank');
+        setValue('sortDir', 'asc');
+      } else if (preset === 'international') {
+        setValue('sourceType', 'международная база');
+        setValue('onlyRussian', false);
+        setValue('singleOnly', false);
+        setValue('minScore', 0);
+        setValue('maxRisk', 70);
+        setValue('minRank', 1);
+        setValue('maxRank', 999999);
+      } else if (preset === 'all') {
+        setValue('onlyRussian', false);
+        setValue('hideTrend', false);
+        setValue('singleOnly', false);
+        setValue('minScore', 0);
+        setValue('maxRisk', 100);
+        setValue('minRank', 1);
+        setValue('maxRank', 999999);
+      }
+      applyFilters();
+    }
+    renderStats();
+    initSelect('countryContext', data.meta.country_contexts || ['Россия','Международный контекст'], 'Россия');
+    setValue('countryContext', 'Россия');
+    initSelect('sourceType', unique(data.candidates.map(r => r.source_type)), 'Все источники');
+    initSelect('culture', unique(data.candidates.map(r => r.culture_region)), 'Все регионы');
+    initSelect('origin', unique(data.candidates.map(r => r.origin_group)), 'Все группы');
+    initSelect('rarity', unique(data.candidates.map(r => r.rarity_bucket)), 'Все уровни');
+    initSelect('riskLevel', unique(data.candidates.map(r => r.school_risk_level)), 'Любой уровень');
+    renderMiniLists();
+    renderSources();
+    byId('resetFilters').addEventListener('click', resetFilters);
+    document.querySelectorAll('[data-preset]').forEach(button => button.addEventListener('click', () => applyPreset(button.dataset.preset)));
+    inputs.forEach(input => input.addEventListener('input', applyFilters));
+    inputs.forEach(input => input.addEventListener('change', input.id === 'countryContext' ? handleCountryContextChange : applyFilters));
+    applyFilters();
+  </script>
+</body>
+</html>

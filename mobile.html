@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Короткий список имен</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --card: #ffffff;
+      --text: #1f2933;
+      --muted: #667085;
+      --line: #d7dee8;
+      --blue: #1f5f9f;
+      --green: #1f7a5c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Arial, sans-serif;
+      font-size: 16px;
+      overflow-x: hidden;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #17212d;
+      color: white;
+      padding: 14px 14px 12px;
+      border-bottom: 1px solid #0e1721;
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    h1 { margin: 0 0 8px; font-size: 20px; line-height: 1.15; }
+    .hint { color: #cbd5e1; font-size: 13px; line-height: 1.35; }
+    .filters {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 10px;
+      background: #eef2f6;
+      border-bottom: 1px solid var(--line);
+      max-width: 100vw;
+      overflow-x: hidden;
+    }
+    input, select {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      border: 1px solid #c5cfdb;
+      border-radius: 8px;
+      padding: 8px 10px;
+      background: white;
+      font: inherit;
+    }
+    #search { grid-column: 1 / -1; }
+    main { padding: 10px; width: 100%; max-width: 100vw; overflow-x: hidden; }
+    .count { color: var(--muted); font-size: 13px; margin: 2px 2px 10px; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 2px rgba(16, 24, 40, 0.04);
+      min-width: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow: hidden;
+      animation: cardIn 180ms ease both;
+    }
+    .topline { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .topline > div:first-child { min-width: 0; }
+    .name { font-size: 24px; font-weight: 700; line-height: 1.05; }
+    .score { color: var(--green); font-weight: 700; font-variant-numeric: tabular-nums; }
+    .latin { color: var(--blue); margin-top: 4px; font-size: 14px; }
+    .meta { color: var(--muted); font-size: 13px; line-height: 1.4; margin-top: 7px; }
+    .meaning { margin-top: 9px; line-height: 1.35; }
+    .note { margin-top: 8px; color: #39485c; font-size: 14px; line-height: 1.35; }
+    .tagbar { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+    .tag { border: 1px solid var(--line); border-radius: 999px; padding: 4px 7px; font-size: 12px; color: #4b5b6b; background: #f8fafc; }
+    .hint, .latin, .meta, .meaning, .note, .tag { overflow-wrap: anywhere; word-break: break-word; }
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    @media (max-width: 520px) {
+      .latin, .meta, .meaning, .note { max-width: calc(100vw - 88px); }
+    }
+    @media (max-width: 430px) {
+      .latin, .meta, .meaning, .note { max-width: 100%; }
+    }
+    @media (min-width: 720px) {
+      body { max-width: 720px; margin: 0 auto; border-left: 1px solid var(--line); border-right: 1px solid var(--line); }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Короткий список имен</h1>
+    <div class="hint">Значение, культура, латиница и риск звучания.</div>
+  </header>
+  <section class="filters">
+    <input id="search" type="search" placeholder="поиск по имени, латинице, значению">
+    <input id="fatherName" type="text" placeholder="Имя отца" aria-label="Имя отца">
+    <input id="surname" type="text" placeholder="Фамилия" aria-label="Фамилия">
+    <select id="countryContext"></select>
+    <select id="gender">
+      <option value="" selected>Все</option>
+      <option value="M">Мальчик</option>
+      <option value="F">Девочка</option>
+    </select>
+    <select id="culture"></select>
+    <select id="sortBy">
+      <option value="zags_gender_rank" selected>По популярности</option>
+      <option value="overall_score">По баллу</option>
+      <option value="teasing_risk_score">По риску</option>
+      <option value="name">По имени</option>
+    </select>
+  </section>
+  <main>
+    <div class="count" id="count"></div>
+    <div id="cards"></div>
+  </main>
+  <script src="data/mobile_data.js"></script>
+  <script>
+    const data = window.MOBILE_NAME_DATA;
+    const cards = document.getElementById('cards');
+    const count = document.getElementById('count');
+    const search = document.getElementById('search');
+    const fatherName = document.getElementById('fatherName');
+    const surname = document.getElementById('surname');
+    const countryContext = document.getElementById('countryContext');
+    const gender = document.getElementById('gender');
+    const culture = document.getElementById('culture');
+    const sortBy = document.getElementById('sortBy');
+    function escapeHtml(value) {
+      return String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+    }
+    function unique(values) {
+      return Array.from(new Set(values.filter(Boolean))).sort((a,b) => a.localeCompare(b, 'ru'));
+    }
+    function patronymic(father, genderCode) {
+      const clean = String(father || '').trim();
+      if (!clean) return '';
+      const lower = clean.toLowerCase();
+      if (lower === 'илья') return genderCode === 'F' ? 'Ильинична' : 'Ильич';
+      if (lower.endsWith('й')) return clean.slice(0, -1) + (genderCode === 'F' ? 'евна' : 'евич');
+      if (lower.endsWith('ь')) return clean.slice(0, -1) + (genderCode === 'F' ? 'евна' : 'евич');
+      if (lower.endsWith('а') || lower.endsWith('я')) return clean.slice(0, -1) + (genderCode === 'F' ? 'ична' : 'ич');
+      return clean + (genderCode === 'F' ? 'овна' : 'ович');
+    }
+    function searchRank(row, query) {
+      const fields = [row.name, row.name_latin, row.passport_latin].filter(Boolean).map(v => String(v).toLowerCase());
+      if (fields.includes(query)) return 0;
+      if (fields.some(v => v.startsWith(query))) return 1;
+      if (fields.some(v => v.includes(query))) return 2;
+      return 3;
+    }
+    function sortValue(row, key) {
+      if (key === 'name') return row.name;
+      if (key === 'zags_gender_rank') return row.zags_gender_rank === '' ? 999999 : Number(row.zags_gender_rank);
+      if (key === 'overall_score') return dynamicScore(row).overall;
+      return Number(row[key] || 0);
+    }
+    function normalizeText(value) {
+      return String(value || '').toLowerCase().replaceAll('ё', 'е').trim();
+    }
+    function familyScore(row) {
+      let score = Number(row.sound_fit_score || 60);
+      const name = normalizeText(row.name);
+      const s = normalizeText(surname.value);
+      const f = normalizeText(fatherName.value);
+      if (f && f === name) score -= 10;
+      if (s && s.startsWith(name.slice(0, Math.min(4, name.length)))) score -= 14;
+      if (s && (s.includes(name) || name.includes(s))) score -= 18;
+      return Math.max(0, Math.min(100, Math.round(score)));
+    }
+    function countryScore(row) {
+      const country = countryContext.value || 'Россия';
+      const haystack = normalizeText([row.culture_region, row.culture_group, row.origin_group].join(' '));
+      const markers = {
+        'Россия': ['россия', 'славян', 'православ', 'русск'],
+        'США': ['англосфера', 'английск', 'американ'],
+        'Германия': ['герман', 'немец', 'германская', 'скандинав'],
+        'Франция': ['франция', 'француз'],
+        'Великобритания': ['англосфера', 'английск', 'британ'],
+        'Испания': ['испан', 'баск'],
+        'Италия': ['итальян'],
+        'Португалия': ['португ'],
+        'Бразилия': ['португ', 'латиноамерикан'],
+        'Мексика': ['испан', 'латиноамерикан'],
+        'Аргентина': ['испан', 'латиноамерикан'],
+        'Чили': ['испан', 'латиноамерикан'],
+        'Япония': ['япон'],
+        'Корея': ['корей'],
+        'Китай': ['китай'],
+        'Индия': ['индий'],
+        'Арабский мир': ['араб', 'мусульман', 'персид']
+      }[country] || [];
+      if (markers.some(marker => haystack.includes(marker))) return 94;
+      if (country === 'Международный контекст' && row.origin_group === 'иностранное/международное') return 82;
+      if (country === 'Россия' && row.source_type === 'ЕГР ЗАГС') return 74;
+      if (row.origin_group === 'иностранное/международное') return 52;
+      return 38;
+    }
+    function dynamicScore(row) {
+      let score =
+        Number(row.popularity_score || 0) * 0.12 +
+        Number(row.rarity_balance_score || 0) * 0.10 +
+        familyScore(row) * 0.12 +
+        Number(row.safety_score || 0) * 0.16 +
+        countryScore(row) * 0.10 +
+        Number(row.historical_context_score ?? 82) * 0.14 +
+        Number(row.public_association_score ?? 76) * 0.10 +
+        Number(row.trend_stability_score || 0) * 0.05 +
+        Number(row.meaning_score || 0) * 0.03 +
+        Number(row.culture_score || 0) * 0.08;
+      score = Math.min(score, Number(row.context_score_cap ?? 100));
+      return { overall: Math.max(0, Math.min(100, score)) };
+    }
+    countryContext.innerHTML = (data.meta.country_contexts || ['Россия','Международный контекст']).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    countryContext.value = 'Россия';
+    culture.innerHTML = '<option value="">Все культуры</option>' + unique(data.candidates.map(r => r.culture_region)).map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join('');
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const g = gender.value;
+      const c = culture.value;
+      const sortKey = sortBy.value;
+      const result = data.candidates.filter(row => {
+        const haystack = [row.name, row.name_latin, row.passport_latin, row.meaning_ru, row.meaning_source, row.meaning_note, row.culture_region, row.culture_group, row.rhythm_profile, row.rhyme_watch, row.school_risk_note].join(' ').toLowerCase();
+        if (q && !haystack.includes(q)) return false;
+        if (!q && countryContext.value && !['Россия','Международный контекст'].includes(countryContext.value) && countryScore(row) < 80) return false;
+        if (g && row.gender_code !== g) return false;
+        if (c && row.culture_region !== c) return false;
+        return true;
+      });
+      if (q) {
+        result.sort((a, b) => searchRank(a, q) - searchRank(b, q) || a.name.localeCompare(b.name, 'ru'));
+      } else {
+        result.sort((a, b) => {
+          const av = sortValue(a, sortKey);
+          const bv = sortValue(b, sortKey);
+          if (typeof av === 'string' || typeof bv === 'string') return String(av).localeCompare(String(bv), 'ru');
+          const direction = sortKey === 'teasing_risk_score' || sortKey === 'zags_gender_rank' ? 1 : -1;
+          return direction * (av - bv) || a.name.localeCompare(b.name, 'ru');
+        });
+      }
+      const visible = result.slice(0, 80);
+      count.textContent = `${result.length} вариантов`;
+      cards.innerHTML = visible.map(row => {
+        const score = dynamicScore(row).overall;
+        return `
+        <article class="card">
+          <div class="topline">
+            <div>
+              <div class="name">${escapeHtml(row.name)}</div>
+              <div class="meta">${escapeHtml([row.name, patronymic(fatherName.value, row.gender_code), surname.value.trim()].filter(Boolean).join(' '))}</div>
+              <div class="latin">${escapeHtml(row.name_latin || row.passport_latin)} · паспорт: ${escapeHtml(row.passport_latin)}</div>
+            </div>
+            <div class="score">${score.toFixed(0)}</div>
+          </div>
+          <div class="meaning">${escapeHtml(row.meaning_ru || 'Значение требует уточнения')}</div>
+          <div class="meta">источник значения: ${escapeHtml([row.meaning_source, row.meaning_confidence].filter(Boolean).join(' · ') || 'не подключен')}</div>
+          <div class="meta">${escapeHtml(row.gender_name)} · ${escapeHtml(row.culture_region)}</div>
+          <div class="meta">история: ${escapeHtml(row.historical_context_note || '')}</div>
+          <div class="meta">${escapeHtml(row.rarity_bucket)}</div>
+          <div class="note">${escapeHtml(row.school_risk_note || row.recommendation_note || '')}</div>
+          <div class="note">${escapeHtml(row.rhythm_profile || '')}</div>
+          <div class="tagbar">
+            <span class="tag">${escapeHtml(row.source_type)}</span>
+            <span class="tag">риск ${escapeHtml(row.teasing_risk_score)}/100 · ${escapeHtml(row.school_risk_level)}</span>
+            <span class="tag">${escapeHtml(row.culture_group)}</span>
+          </div>
+        </article>
+      `; }).join('');
+    }
+    search.addEventListener('input', render);
+    fatherName.addEventListener('input', render);
+    surname.addEventListener('input', render);
+    countryContext.addEventListener('change', () => {
+      if (countryContext.value && countryContext.value !== 'Россия') sortBy.value = 'overall_score';
+      render();
+    });
+    gender.addEventListener('change', render);
+    culture.addEventListener('change', render);
+    sortBy.addEventListener('change', render);
+    render();
+  </script>
+</body>
+</html>
