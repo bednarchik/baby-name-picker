@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f1e8">
+  <title>Исследовать имена</title>
+  <style>
+    :root { --paper:#f6f1e8; --card:#fffdfa; --ink:#282521; --muted:#726b63; --line:#ded4c7; --plum:#684257; --sage:#527263; --sage-soft:#e6eee9; --sand:#eee3d4; }
+    * { box-sizing:border-box; } body { margin:0; color:var(--ink); background:var(--paper); font:15px/1.5 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif; }
+    button,input,select { font:inherit; } button { cursor:pointer; } a { color:inherit; }
+    .shell { width:min(1440px,100%); margin:auto; padding:22px; }
+    header { display:flex; justify-content:space-between; align-items:flex-start; gap:24px; padding:8px 0 30px; }
+    .brand { color:var(--plum); font:600 18px/1 Georgia,serif; text-decoration:none; } .brand span { color:var(--ink); }
+    h1,h2,h3 { font-family:Georgia,"Times New Roman",serif; font-weight:500; letter-spacing:-.025em; } h1 { max-width:680px; margin:10px 0 8px; font-size:clamp(38px,5vw,62px); line-height:.98; } h2 { margin:0; font-size:28px; } h3 { margin:0; font-size:26px; }
+    .intro { max-width:630px; margin:0; color:var(--muted); font-size:17px; } .back { color:var(--plum); font-size:14px; }
+    .research-note { margin:0 0 18px; padding:12px 15px; border:1px solid #d8e3dc; border-radius:14px; color:#365345; background:var(--sage-soft); }
+    .toolbar { display:grid; grid-template-columns:minmax(230px,2fr) repeat(4,minmax(135px,1fr)); gap:10px; padding:14px; border:1px solid var(--line); border-radius:18px; background:var(--card); box-shadow:0 8px 28px rgba(68,46,26,.05); }
+    input,select { width:100%; min-height:44px; padding:9px 11px; color:var(--ink); border:1px solid var(--line); border-radius:10px; background:#fffdfa; outline-color:var(--plum); }
+    .summary { display:flex; justify-content:space-between; align-items:center; gap:15px; margin:25px 0 14px; } .summary p { margin:3px 0 0; color:var(--muted); }
+    .clear { padding:7px 0; color:var(--plum); border:0; background:transparent; text-decoration:underline; text-underline-offset:3px; }
+    .names { display:grid; grid-template-columns:repeat(auto-fill,minmax(215px,1fr)); gap:10px; }
+    .name-card { display:flex; flex-direction:column; min-height:178px; padding:17px; text-align:left; border:1px solid var(--line); border-radius:16px; color:var(--ink); background:var(--card); transition:transform .16s ease,border-color .16s ease,box-shadow .16s ease; }
+    .name-card:hover { border-color:var(--plum); box-shadow:0 10px 24px rgba(68,46,26,.09); transform:translateY(-2px); }.name-card h3 { margin-top:8px; }.latin { min-height:23px; margin:3px 0 10px; color:var(--plum); font-size:14px; }
+    .tags { display:flex; flex-wrap:wrap; gap:5px; margin-top:auto; }.tag { padding:3px 7px; border-radius:999px; color:#4e6759; background:var(--sage-soft); font-size:11px; }.tag.sand { color:#735d30; background:#f7ecd8; }.tag.plum { color:#694356; background:#f1e5e9; }
+    .empty { padding:36px 16px; border:1px dashed var(--line); border-radius:16px; color:var(--muted); text-align:center; }.load-more { display:block; margin:24px auto 0; padding:11px 17px; color:var(--plum); border:1px solid var(--plum); border-radius:999px; background:transparent; }
+    dialog { width:min(680px,calc(100% - 28px)); max-height:calc(100vh - 34px); padding:0; overflow:auto; border:1px solid var(--line); border-radius:20px; color:var(--ink); background:var(--card); box-shadow:0 25px 80px rgba(37,28,20,.28); } dialog::backdrop { background:rgba(38,29,22,.38); }.dossier { padding:clamp(22px,5vw,42px); }.dossier-top { display:flex; justify-content:space-between; gap:12px; }.close { width:35px; height:35px; color:var(--muted); border:0; border-radius:50%; background:var(--sand); font-size:22px; }.dossier h2 { margin:7px 0 0; font-size:clamp(44px,9vw,70px); line-height:.9; }.dossier .latin { margin-top:12px; }.facts { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:26px; }.fact { padding:13px; border-radius:12px; background:#faf6ef; }.fact b { display:block; margin-bottom:3px; font-size:12px; }.context { margin-top:16px; padding:16px; border-radius:13px; background:var(--sage-soft); color:#385145; }.context p { margin:8px 0 0; }.source-note { margin-top:20px; color:var(--muted); font-size:12px; }
+    @media (max-width:860px) { .toolbar { grid-template-columns:1fr 1fr; }.toolbar input { grid-column:1 / -1; } } @media (max-width:560px) { .shell { padding:15px; } header { padding-bottom:21px; }.toolbar { grid-template-columns:1fr; }.toolbar input { grid-column:auto; }.names { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }.name-card { min-height:158px; padding:13px; }.name-card h3 { font-size:23px; }.facts { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <header>
+      <div><a class="brand" href="index.html">имя <span>для нас</span></a><h1>Исследуйте имена, а не оценки.</h1><p class="intro">Полный каталог для спокойного изучения: поиск, происхождение, культурный контекст и прозрачные реестровые факты.</p></div>
+      <a class="back" href="index.html">Вернуться к совместному выбору</a>
+    </header>
+    <p class="research-note">Здесь нет общего балла и «лучших» имён. Фильтры сужают материал, а карточка раскрывает факты и контекст.</p>
+    <section class="toolbar" aria-label="Фильтры каталога">
+      <input id="search" type="search" autocomplete="off" placeholder="Поиск: имя, латиница или значение">
+      <select id="gender"><option value="">Все имена</option><option value="M">Мужские</option><option value="F">Женские</option></select>
+      <select id="culture"><option value="">Любой культурный контекст</option><option value="registry">ЕГР ЗАГС России</option><option value="europe">Европа</option><option value="caucasus">Кавказ и Центральная Азия</option><option value="asia">Азия</option><option value="international">Международный</option></select>
+      <select id="source"><option value="">Любой источник</option><option value="ЕГР ЗАГС">ЕГР ЗАГС</option><option value="seed">Международная база</option></select>
+      <select id="sort"><option value="name">По алфавиту</option><option value="registry">По реестру ЕГР ЗАГС</option><option value="uncommon">От менее частых</option></select>
+    </section>
+    <section class="summary"><div><h2 id="resultTitle">Каталог</h2><p id="resultCount"></p></div><button id="reset" class="clear" type="button">Сбросить фильтры</button></section>
+    <section id="names" class="names" aria-live="polite"></section><button id="more" class="load-more" type="button">Показать ещё</button>
+  </main>
+  <dialog id="dossier"><div class="dossier"><div class="dossier-top"><div id="dossierContent"></div><button id="closeDossier" class="close" type="button" aria-label="Закрыть">×</button></div></div></dialog>
+  <script src="data/app_data.js"></script>
+  <script src="data/moscow_popularity.js"></script>
+  <script>
+    (() => {
+      const data = window.NAME_APP_DATA;
+      const ui = id => document.getElementById(id);
+      const state = { limit:80, shown:[] };
+      const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      const normalize = value => String(value || '').trim().toLowerCase().replaceAll('ё','е');
+      function cultureBucket(row) { const text = normalize([row.culture_region,row.culture_group,row.origin_group].join(' ')); const name = normalize(row.name); if (/гаджи/.test(name)) return 'caucasus'; if (/кавказ|центральн.*ази|тюрк|араб|мусульман|персид/.test(text)) return 'caucasus'; if (/япон|корей|китай|индий|восточн.*ази/.test(text)) return 'asia'; if (/европ|франц|итальян|испан|португал|герман|скандинав|греческ|латин/.test(text)) return 'europe'; if (row.source_type === 'ЕГР ЗАГС') return 'registry'; return 'international'; }
+      const cultureLabel = {registry:'ЕГР ЗАГС России',europe:'Европа',caucasus:'Кавказ и Центральная Азия',asia:'Азия',international:'международное'};
+      function cultureContext(row) { return /гаджи/.test(normalize(row.name)) ? 'арабо-мусульманская традиция; употребляется как личное имя и компонент имени в Северном Кавказе' : (row.culture_group || row.origin_group || cultureLabel[cultureBucket(row)]); }
+      function matches(row) { const q = normalize(ui('search').value); const searchable = normalize([row.name,row.name_ru,row.name_latin,row.display_latin,row.passport_latin,row.meaning_ru].join(' ')); return (!q || searchable.includes(q)) && (!ui('gender').value || row.gender_code === ui('gender').value) && (!ui('culture').value || cultureBucket(row) === ui('culture').value) && (!ui('source').value || (ui('source').value === 'seed' ? row.source_type !== 'ЕГР ЗАГС' : row.source_type === ui('source').value)); }
+      function filteredRows() { const rows = data.candidates.filter(matches); const sort = ui('sort').value; return rows.sort((a,b) => { if (sort === 'registry') return Number(a.zags_gender_rank || 99999) - Number(b.zags_gender_rank || 99999) || a.name.localeCompare(b.name,'ru'); if (sort === 'uncommon') return Number(b.zags_gender_rank || 0) - Number(a.zags_gender_rank || 0) || a.name.localeCompare(b.name,'ru'); return a.name.localeCompare(b.name,'ru'); }); }
+      function tagMarkup(row) { const tags = [`<span class="tag">${escapeHtml(cultureLabel[cultureBucket(row)])}</span>`]; if (row.source_type === 'ЕГР ЗАГС') tags.push('<span class="tag sand">ЕГР ЗАГС</span>'); if (window.MOSCOW_POPULARITY_2025?.[normalize(row.name)]) tags.push('<span class="tag plum">Москва · top-5 2025</span>'); return tags.join(''); }
+      function render() { const rows = filteredRows(); const shown = rows.slice(0,state.limit); state.shown = shown; ui('resultCount').textContent = `Найдено: ${rows.length.toLocaleString('ru-RU')} · показано ${shown.length.toLocaleString('ru-RU')}`; ui('names').innerHTML = shown.length ? shown.map((row,index) => `<button class="name-card" type="button" data-row="${index}"><span>${escapeHtml(row.gender_name || '')}</span><h3>${escapeHtml(row.name)}</h3><p class="latin">${escapeHtml(row.display_latin || row.passport_latin || '')}</p><div class="tags">${tagMarkup(row)}</div></button>`).join('') : '<div class="empty">Ничего не нашли. Попробуйте снять один из фильтров или изменить написание.</div>'; ui('more').hidden = rows.length <= state.limit; }
+      function openDossier(row) { const moscow = window.MOSCOW_POPULARITY_2025?.[normalize(row.name)]; const moscowFact = moscow ? `<div class="fact"><b>Москва, ЕГР ЗАГС, 2025</b>${moscow.count.toLocaleString('ru-RU')} ${escapeHtml(moscow.gender)}, №${moscow.rank}</div>` : ''; ui('dossierContent').innerHTML = `<div><p class="tag">${escapeHtml(row.gender_name || '')} имя</p><h2>${escapeHtml(row.name)}</h2><p class="latin">${escapeHtml(row.display_latin || row.passport_latin || '')}</p><div class="facts"><div class="fact"><b>Значение</b>${escapeHtml(row.meaning_ru || 'пока уточняется')}</div><div class="fact"><b>Написание в документах</b>${escapeHtml(row.passport_latin || 'пока уточняется')}</div><div class="fact"><b>Культурный контекст</b>${escapeHtml(cultureContext(row))}</div><div class="fact"><b>Источник</b>${escapeHtml(row.source_type || 'пока уточняется')}</div>${moscowFact}</div><div class="context"><b>Исторический и культурный контекст</b><p>${escapeHtml(row.historical_context_note || row.public_association_note || 'Контекст для этого имени ещё уточняется.')}</p></div><p class="source-note">Карточка показывает исходные поля базы. Она не рассчитывает итоговую оценку имени.</p></div>`; ui('dossier').showModal(); }
+      ['search','gender','culture','source','sort'].forEach(id => ui(id).addEventListener(id === 'search' ? 'input' : 'change', () => { state.limit = 80; render(); }));
+      ui('reset').addEventListener('click', () => { ['search','gender','culture','source','sort'].forEach(id => ui(id).value = id === 'sort' ? 'name' : ''); state.limit = 80; render(); });
+      ui('more').addEventListener('click', () => { state.limit += 80; render(); });
+      ui('names').addEventListener('click', event => { const button = event.target.closest('[data-row]'); if (!button) return; openDossier(state.shown[Number(button.dataset.row)]); });
+      ui('closeDossier').addEventListener('click', () => ui('dossier').close());
+      render();
+    })();
+  </script>
+</body>
+</html>

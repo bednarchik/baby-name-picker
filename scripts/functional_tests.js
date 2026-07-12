@@ -141,12 +141,47 @@ function main() {
   }
   assert(!rowsForCountry("Италия").slice(0, 30).some((row) => row.name === "Ярослав"), "Ярослав appears in Italy top 30");
 
-  const desktopHtml = read("index.html");
-  assert(!desktopHtml.includes("<table"), "desktop UI should not use the old wide table");
-  assert(!desktopHtml.includes("table-wrap"), "desktop UI should not contain table-wrap");
-  assert(desktopHtml.includes("data-preset=\"boys\""), "boys preset is missing");
-  assert(desktopHtml.includes("data-preset=\"girls\""), "girls preset is missing");
-  assert(!desktopHtml.includes("shortlist"), "mixed-language shortlist label is still present");
+  const homeHtml = read("index.html");
+  const expertHtml = read("expert.html");
+  const stories = read("data/name_stories.js");
+  const moscowPopularity = read("data/moscow_popularity.js");
+  const searchData = read("data/search_data.js");
+  assert(homeHtml.includes("data/mobile_data.js"), "main experience must use compact data");
+  assert(homeHtml.includes('id="garden"'), "main experience must have a name garden");
+  assert(homeHtml.includes('id="gardenBed"'), "name garden needs a scrollable name field");
+  assert(homeHtml.includes("garden-bubble"), "name garden needs selectable name bubbles");
+  assert(homeHtml.includes("renderGarden"), "name garden needs a renderer");
+  assert(homeHtml.includes("openGarden"), "name garden needs direct navigation");
+assert(homeHtml.includes("Зарубежная подборка · небольшая"), "simple mode needs a clearly labelled foreign-name collection");
+assert(!homeHtml.includes("Русская традиция"), "simple mode must not confuse registry data with cultural tradition");
+  assert(homeHtml.includes("российская частотность для этого имени не заявляется"), "foreign names must not claim Russian registry popularity");
+  assert(homeHtml.includes("data-action=\"love\""), "love action is missing");
+  assert(homeHtml.includes("data-action=\"maybe\""), "maybe action is missing");
+  assert(homeHtml.includes("data-action=\"hide\""), "hide action is missing");
+  assert(homeHtml.includes("baby-name-picker-shortlist"), "shortlist persistence is missing");
+  assert(homeHtml.includes("baby-name-picker-family"), "family vote persistence is missing");
+  assert(homeHtml.includes("data/name_stories.js"), "literary context dataset is missing");
+  assert(homeHtml.includes("data/moscow_popularity.js"), "Moscow popularity notes are missing");
+  assert(homeHtml.includes("openSearch"), "simple-mode name search is missing");
+  assert(homeHtml.includes("search_data.js"), "simple-mode full search index is missing");
+  assert(homeHtml.includes("namePool"), "simple mode must distinguish its data sources");
+  assert(homeHtml.includes("registryBand"), "simple mode needs an EGR ZAGS frequency band");
+  assert(homeHtml.includes("matchesRegistryBand"), "simple mode needs a registry frequency filter");
+  assert(homeHtml.includes("полный список ЕГР ЗАГС"), "registry frequency bands must load the full registry index");
+  assert(homeHtml.includes("№${escapeHtml(row.zags_gender_rank)}"), "name detail needs the EGR ZAGS rank");
+  assert(!homeHtml.includes("moscowTop"), "Moscow top-five must not be a simple-mode popularity filter");
+  assert(homeHtml.includes("matchesPool"), "simple mode needs source filtering");
+  assert(!homeHtml.includes("overall_score"), "main experience must not rank names with scores");
+  assert(stories.includes("Евгений Онегин"), "public-domain literary context is missing");
+  assert(moscowPopularity.includes("2556"), "Moscow 2025 popularity counts are missing");
+  assert(searchData.includes('"Аким"'), "full simple-mode search index must include Аким");
+  assert(searchData.includes('"zags_gender_rank"') === false, "search data must be compact row data, not field-object payloads");
+  assert(expertHtml.includes("data/app_data.js"), "expert catalogue must retain the full dataset");
+  assert(expertHtml.includes("Исследуйте имена, а не оценки"), "expert catalogue should lead with research, not scoring");
+  assert(expertHtml.includes("openDossier"), "expert catalogue needs a name dossier");
+  assert(expertHtml.includes("ЕГР ЗАГС России"), "expert catalogue must distinguish registry source from Russian tradition");
+  assert(expertHtml.includes("арабо-мусульманская традиция"), "expert catalogue must not misclassify Гаджи as Russian tradition");
+  assert(!expertHtml.includes("overall_score"), "expert catalogue must not expose overall scoring");
 
   const privateNeedles = [
     "Беднарчик",
